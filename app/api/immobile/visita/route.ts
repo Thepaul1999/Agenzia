@@ -1,13 +1,18 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient, createClient } from '@/lib/server'
+import { clientIp, rateLimited } from '@/lib/rateLimit'
 
 export async function POST(request: Request) {
   try {
     const body = await request.json()
     const { immobileId }: { immobileId: string } = body
 
-    if (!immobileId) {
+    if (typeof immobileId !== 'string' || !/^[0-9a-f-]{36}$/i.test(immobileId)) {
       return NextResponse.json({ error: 'immobileId mancante' }, { status: 400 })
+    }
+    // Una visita per immobile ogni 10 minuti dallo stesso indirizzo.
+    if (rateLimited(`view:${clientIp(request.headers)}:${immobileId}`, 1, 10 * 60_000)) {
+      return NextResponse.json({ ok: true })
     }
 
     const supabase = await createClient()
@@ -15,27 +20,10 @@ export async function POST(request: Request) {
     const { error: rpcError } = await supabase.rpc('increment_viste', {
       immobile_id: immobileId,
     })
-
-    let counted = !rpcError
-
     if (rpcError) {
-      const { data: current } = await supabase.from('immobili').select('viste').eq('id', immobileId).single()
-
-      if (!current) {
-        return NextResponse.json({ error: 'Immobile non trovato' }, { status: 404 })
-      }
-
-      const { error } = await supabase
-        .from('immobili')
-        .update({ viste: (current.viste ?? 0) + 1 })
-        .eq('id', immobileId)
-
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 })
-      }
-      counted = true
+      return NextResponse.json({ error: 'Errore interno' }, { status: 500 })
     }
-
+    const counted = true
     if (counted) {
       try {
         if (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_SECRET_KEY) {

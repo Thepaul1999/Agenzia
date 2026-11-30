@@ -70,7 +70,7 @@ export default function ImmobileCard({
   useEffect(() => {
     const fetchPhotos = async () => {
       try {
-        const res = await fetch(`/api/admin/immobili/${item.id}/photos`)
+        const res = await fetch(`/api/immobili/${item.id}/photos`)
         const data = await res.json()
         setPhotos(data.photos ?? [])
       } catch (err) {

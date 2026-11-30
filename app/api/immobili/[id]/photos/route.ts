@@ -28,12 +28,12 @@ export async function GET(request: Request, { params }: Params) {
       .order('ordine', { ascending: true })
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: 'Errore interno' }, { status: 500 })
     }
 
     return NextResponse.json({ photos: photos || [] })
   } catch (err) {
     console.error('Get photos error:', err)
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    return NextResponse.json({ error: 'Errore interno' }, { status: 500 })
   }
 }

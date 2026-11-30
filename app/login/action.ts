@@ -1,13 +1,19 @@
 // app/login/action.ts
 'use server'
 
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+import { clientIp, rateLimited } from '../../lib/rateLimit'
 import { redirect } from 'next/navigation'
 import { createClient } from '../../lib/server'
 
 export async function login(formData: FormData) {
   const email = formData.get('email') as string
   const password = formData.get('password') as string
+
+  // Massimo 10 tentativi ogni 10 minuti dallo stesso indirizzo.
+  if (rateLimited(`login:${clientIp(await headers())}`, 10, 10 * 60_000)) {
+    redirect('/login?error=' + encodeURIComponent('Troppi tentativi, riprova tra qualche minuto'))
+  }
 
   const supabase = await createClient()
 
@@ -17,6 +23,7 @@ export async function login(formData: FormData) {
   })
 
   if (authError) {
+    console.warn('Accesso fallito da', clientIp(await headers()))
     redirect('/login?error=' + encodeURIComponent('Credenziali non valide'))
   }
 
