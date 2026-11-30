@@ -231,21 +231,28 @@ export async function DELETE(_request: Request, { params }: Params) {
     const { id } = await params
     const supabase = await createClient()
 
-    // Get image path to delete from storage too
+    // Copertina e foto della galleria: vanno tolte anche dall'archivio.
     const { data: imm } = await supabase
       .from('immobili')
       .select('immaginecopertina')
       .eq('id', id)
       .single()
+    const { data: gallery } = await supabase
+      .from('immobili_foto')
+      .select('filename')
+      .eq('immobile_id', id)
 
     const { error } = await supabase.from('immobili').delete().eq('id', id)
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    // Remove image from storage (best-effort)
-    if (imm?.immaginecopertina) {
-      await supabase.storage.from('immobili').remove([imm.immaginecopertina])
+    const files = [imm?.immaginecopertina, ...(gallery ?? []).map(g => g.filename)].filter(
+      (f): f is string => Boolean(f),
+    )
+    if (files.length > 0) {
+      const { error: removeError } = await supabase.storage.from('immobili').remove(files)
+      if (removeError) console.error('Foto non rimosse:', removeError.message)
     }
 
     return NextResponse.json({ success: true })
