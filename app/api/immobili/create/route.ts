@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { cleanPhoto } from '@/lib/cleanPhoto'
 import { createClient } from '@/lib/server'
 import { applyPrivacyJitter, geocodeItaliaAddress } from '@/lib/geocodeServer'
 import { isAdminSession } from '@/lib/adminSession'
@@ -152,7 +153,7 @@ export async function POST(request: Request) {
           const arrayBuf = await foto.arrayBuffer()
           const { error: supabaseError } = await supabase.storage
             .from('immobili')
-            .upload(filename, new Uint8Array(arrayBuf), {
+            .upload(filename, await cleanPhoto(arrayBuf, foto.type), {
               contentType: foto.type,
               upsert: false,
             })
@@ -251,7 +252,7 @@ export async function POST(request: Request) {
         const arrayBuf = await photo.arrayBuffer()
         const { error: uploadErr } = await supabase.storage
           .from('immobili')
-          .upload(filename, new Uint8Array(arrayBuf), {
+          .upload(filename, await cleanPhoto(arrayBuf, photo.type), {
             contentType: photo.type,
             upsert: false,
           })

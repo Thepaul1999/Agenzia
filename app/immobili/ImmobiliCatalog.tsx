@@ -54,7 +54,7 @@ export default async function ImmobiliCatalog({ searchParams, homeHref, property
 
   const supabase = await createClient()
   const { data } = await supabase
-    .from('immobili')
+    .from('immobili_pubblici')
     .select(
       'id, titolo, titolo_en, slug, citta, prezzo, immaginecopertina, descrizione, descrizione_en, featured, stato, mq, locali, tipo_contratto, lat, lng, mostra_posizione, created_at, viste',
     )

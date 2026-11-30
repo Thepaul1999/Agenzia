@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const supabase = await createClient()
-    const { data } = await supabase.from('immobili').select('slug').eq('pubblicato', true).limit(500)
+    const { data } = await supabase.from('immobili_pubblici').select('slug').eq('pubblicato', true).limit(500)
     for (const row of data ?? []) {
       if (row.slug) {
         pages.push({

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { cleanPhoto } from '@/lib/cleanPhoto'
 import { createClient } from '@/lib/server'
 import { applyPrivacyJitter, geocodeItaliaAddress } from '@/lib/geocodeServer'
 import { isAdminSession } from '@/lib/adminSession'
@@ -96,7 +97,7 @@ export async function PATCH(request: Request, { params }: Params) {
             const arrayBuf = await foto.arrayBuffer()
             const { error: supabaseError } = await supabase.storage
               .from('immobili')
-              .upload(filename, new Uint8Array(arrayBuf), { contentType: foto.type, upsert: true })
+              .upload(filename, await cleanPhoto(arrayBuf, foto.type), { contentType: foto.type, upsert: true })
 
             if (supabaseError) {
               console.error('Supabase upload error:', supabaseError)
@@ -130,7 +131,7 @@ export async function PATCH(request: Request, { params }: Params) {
             const arrayBuf = await planimetria.arrayBuffer()
             const { error: supabaseError } = await supabase.storage
               .from('immobili')
-              .upload(filename, new Uint8Array(arrayBuf), { contentType: planimetria.type, upsert: true })
+              .upload(filename, await cleanPhoto(arrayBuf, planimetria.type), { contentType: planimetria.type, upsert: true })
 
             if (supabaseError) {
               console.error('Supabase planimetria upload error:', supabaseError)

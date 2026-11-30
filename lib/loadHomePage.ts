@@ -33,7 +33,7 @@ export async function loadHomePageData(): Promise<HomePageLoaderResult> {
   const supabase = await createClient()
 
   const { data: pool } = await supabase
-    .from('immobili')
+    .from('immobili_pubblici')
     .select(
       'id, titolo, slug, citta, prezzo, immaginecopertina, descrizione, featured, tipo_contratto, mq, locali, viste, created_at, mostra_posizione',
     )

@@ -57,9 +57,12 @@ export default async function ImmobileDetailPageContent({
   const supabase = await createClient()
 
   // I visitatori vedono solo gli immobili pubblicati; l'amministratore vede anche le bozze (anteprima).
-  let immobileQuery = supabase.from('immobili').select('*').eq('slug', slug)
-  if (!isAdmin) immobileQuery = immobileQuery.eq('pubblicato', true)
-  const { data: immobile, error } = await immobileQuery.single()
+  // La vista pubblica non contiene indirizzo e coordinate quando non vanno mostrati.
+  const { data: immobile, error } = await supabase
+    .from(isAdmin ? 'immobili' : 'immobili_pubblici')
+    .select('*')
+    .eq('slug', slug)
+    .single()
 
   if (!immobile || error) notFound()
   const isDraftPreview = isAdmin && immobile.pubblicato !== true
@@ -92,7 +95,7 @@ export default async function ImmobileDetailPageContent({
     .order('ordine', { ascending: true })
 
   const { data: relatedRaw } = await supabase
-    .from('immobili')
+    .from('immobili_pubblici')
     .select('id, titolo, titolo_en, slug, citta, prezzo, immaginecopertina, featured, tipo_contratto, mostra_posizione')
     .eq('pubblicato', true)
     .neq('id', immobile.id)

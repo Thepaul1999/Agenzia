@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { cleanPhoto } from '@/lib/cleanPhoto'
 import { createClient } from '@/lib/server'
 import { isAdminSession } from '@/lib/adminSession'
 
@@ -60,7 +61,7 @@ export async function POST(request: Request, { params }: Params) {
 
       const { error: uploadError } = await supabase.storage
         .from('immobili')
-        .upload(filename, new Uint8Array(arrayBuf), {
+        .upload(filename, await cleanPhoto(arrayBuf, foto.type), {
           contentType: foto.type,
           upsert: false,
         })

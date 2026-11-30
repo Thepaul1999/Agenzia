@@ -10,7 +10,7 @@ export async function GET(request: Request, { params }: Params) {
 
     // First verify the property exists and is published
     const { data: immobile } = await supabase
-      .from('immobili')
+      .from('immobili_pubblici')
       .select('id')
       .eq('id', immobileId)
       .eq('pubblicato', true)
