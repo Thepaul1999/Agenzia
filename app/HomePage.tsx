@@ -89,7 +89,13 @@ export default function HomePage({
   // Recensioni nascoste finché non ci sono testimonianze reali (rimetti true per riattivarle).
   const SHOW_TESTIMONIALS = false
   const showTestimonials = SHOW_TESTIMONIALS && (lang !== 'it' ? true : homeContent.showTestimonials !== false)
-  const showStats = lang !== 'it' ? true : homeContent.showStats !== false
+  // Numeri nascosti finché l'agenzia non li conferma: rimettere SHOW_STATS a true.
+  const SHOW_STATS = false
+  const showStats = SHOW_STATS && (lang !== 'it' ? true : homeContent.showStats !== false)
+  const sellHref = buildWhatsAppHref(
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '393332397206',
+    'Ciao! Vorrei vendere casa e avere una valutazione.' + (lang === 'en' ? ' (Inglese)' : ''),
+  )
   const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '393332397206'
   const waHref = buildWhatsAppHref(waNumber, useWhatsAppMessage())
 
@@ -597,6 +603,21 @@ export default function HomePage({
         </div>
       </section>
       )}
+
+{/* ─── VUOI VENDERE? ─── */}
+      <section data-header-theme="light" style={{ padding: '3.5rem 0', background: '#f5f3f0' }}>
+        <div className="site-width" style={{ textAlign: 'center' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.6rem, 4vw, 2.3rem)', margin: '0 0 .7rem', color: '#0c0c0a' }}>
+            {lang === 'en' ? 'Do you want to sell your home?' : 'Vuoi vendere casa?'}
+          </h2>
+          <p style={{ margin: '0 auto 1.4rem', maxWidth: '34rem', lineHeight: 1.6, color: '#55504a' }}>
+            {lang === 'en' ? 'Tell us about it: we will talk about its value and how to sell it.' : 'Raccontacela: parliamo del suo valore e di come venderla.'}
+          </p>
+          <a href={sellHref} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', padding: '.95rem 1.8rem', borderRadius: '999px', background: '#c4622d', color: '#fff', fontWeight: 800, textDecoration: 'none' }}>
+            {lang === 'en' ? 'Ask for a valuation' : 'Richiedi una valutazione'}
+          </a>
+        </div>
+      </section>
 
       {/* 6 ─── NUMERI — striscia chiara prima dei contatti ─── */}
       {showStats && (
