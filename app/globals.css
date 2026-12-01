@@ -79,3 +79,12 @@ html.cb-open .lang-switcher-wrap { display: none !important; }
   .sf-root .sf-nav { display: none !important; }
   .sf-root .sf-ch-title { font-size: 1.7rem !important; }
 }
+/* Telefono: prima foto piu bassa (si intravede cosa c'e sotto) e fondo essenziale. */
+@media (max-width: 768px) {
+  .hero-home { min-height: 74svh !important; height: 74svh !important; }
+  .sf-root .sf-contact-header { padding-top: 2.2rem !important; padding-bottom: 1.2rem !important; }
+  .sf-root .sf-hero-split { gap: 1.4rem !important; }
+  .sf-root .sf-contact-row { padding-top: .7rem !important; padding-bottom: .7rem !important; }
+  .sf-root .sf-inner:has(.sf-nav) { display: none !important; }
+  .sf-root .sf-bottom { padding-bottom: 5.5rem !important; }
+}
