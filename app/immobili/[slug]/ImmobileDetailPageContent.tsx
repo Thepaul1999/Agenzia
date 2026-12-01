@@ -13,6 +13,7 @@ import EditButtonWrapper from './EditButtonWrapper'
 import RemoveFromFeaturedButton from '@/app/immobili/RemoveFromFeaturedButton'
 import DeleteImmobileButton from './DeleteImmobileButton'
 import DetailMap from './DetailMap'
+import MapConsent from './MapConsent'
 import { buildWhatsAppHref } from '@/lib/whatsappUrl'
 import { buildWhatsAppText } from '@/lib/whatsappMessage'
 import { isAdminSession } from '@/lib/adminSession'
@@ -710,6 +711,7 @@ export default async function ImmobileDetailPageContent({
                     ℹ️ {t.mapNote}
                   </p>
                 )}
+                <MapConsent lang={lang === 'en' ? 'en' : 'it'}>
                 <DetailMap
                   lat={immobile.lat}
                   lng={immobile.lng}
@@ -718,6 +720,7 @@ export default async function ImmobileDetailPageContent({
                   municipality={immobile.citta}
                   openMapsLabel={t.openInGoogleMaps}
                 />
+                </MapConsent>
               </>
             )}
 

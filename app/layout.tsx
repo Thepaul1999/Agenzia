@@ -1,5 +1,6 @@
 import './globals.css'
 import './home.css'
+import CookieNotice from './components/CookieNotice'
 import LanguageGateWrapper from './LanguageGateWrapper'
 import FixedHeader from './components/FixedHeader'
 import SiteAdminLayer from './components/SiteAdminLayer'
@@ -94,6 +95,7 @@ export default async function RootLayout({
             <FixedHeader />
             <main className="min-h-screen">
               <LanguageGateWrapper>{children}</LanguageGateWrapper>
+        <CookieNotice />
             </main>
           </AdminDrawerProvider>
         </EditModeProvider>

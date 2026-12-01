@@ -21,7 +21,8 @@ const it: LegalContent = {
         'Lingua: un cookie “lang” ricorda la lingua scelta (italiano o inglese). È necessario al funzionamento del sito.',
         'Preferenze di sessione: la scelta della lingua viene salvata anche nella memoria della sessione del browser e si cancella alla chiusura.',
         'Accesso all’area riservata: per il solo personale autorizzato vengono usati cookie di autenticazione e di sessione. Sono tecnici e non servono a profilarti.',
-        'Mappe: le mappe degli immobili possono caricare risorse da servizi esterni (ad esempio OpenStreetMap o Google Maps), che possono impostare propri cookie secondo le loro informative.',
+        'Mappe: la mappa nella scheda di un immobile (Google Maps) si carica solo se premi "Mostra la mappa"; da quel momento Google può impostare propri cookie secondo la sua informativa. La vista a mappa del catalogo usa OpenStreetMap.',
+        'Avviso: la chiusura dell’avviso cookie viene ricordata nella memoria del browser.',
       ],
     },
     {
@@ -56,7 +57,8 @@ const en: LegalContent = {
         'Language: a “lang” cookie remembers the language you chose (Italian or English). It is necessary for the site to work.',
         'Session preferences: your language choice is also kept in the browser’s session memory and is cleared when you close it.',
         'Reserved-area access: authentication and session cookies are used for authorised staff only. They are technical and are not used to profile you.',
-        'Maps: property maps may load resources from external services (for example OpenStreetMap or Google Maps), which may set their own cookies under their own notices.',
+        'Maps: the map on a property page (Google Maps) loads only if you press "Show the map"; from then on Google may set its own cookies under its notice. The catalogue map view uses OpenStreetMap.',
+        'Notice: closing the cookie notice is remembered in your browser storage.',
       ],
     },
     {
