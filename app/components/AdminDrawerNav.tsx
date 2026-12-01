@@ -314,6 +314,13 @@ export default function AdminDrawerNav({
               Statistiche
             </Link>
             <Link
+              href="/admin/agenzia"
+              className={`adm-drawer-link${pathname.startsWith('/admin/agenzia') ? ' is-active' : ''}`}
+              onClick={() => setOpen(false)}
+            >
+              Dati agenzia
+            </Link>
+            <Link
               href="/admin/utenti"
               className={`adm-drawer-link${pathname.startsWith('/admin/utenti') ? ' is-active' : ''}`}
               onClick={() => setOpen(false)}

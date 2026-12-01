@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useLang } from '@/lib/useLang'
-import { COMPANY } from '@/lib/company'
+import { useCompany } from '@/lib/useCompany'
 
 export type LegalSection = { title: string; body: string[] }
 export type LegalContent = {
@@ -15,6 +15,7 @@ type Props = { it: LegalContent; en: LegalContent }
 
 export default function LegalPage({ it, en }: Props) {
   const lang = useLang()
+  const COMPANY = useCompany()
   const c = lang === 'en' ? en : it
   const updated = lang === 'en' ? COMPANY.lastUpdateEn : COMPANY.lastUpdate
 

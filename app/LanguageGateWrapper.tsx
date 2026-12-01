@@ -16,6 +16,7 @@ function isAdminToolsPath(pathname: string): boolean {
     pathname.startsWith('/admin/builder') ||
     pathname.startsWith('/admin/statistiche') ||
     pathname.startsWith('/admin/utenti') ||
+    pathname.startsWith('/admin/agenzia') ||
     pathname.startsWith('/admin/home-content') ||
     pathname.startsWith('/admin/immobili/gestione')
   )

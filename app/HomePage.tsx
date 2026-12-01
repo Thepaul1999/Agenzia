@@ -11,6 +11,7 @@ import PropertyCard from './components/PropertyCard'
 import HeroPropertySlides from './components/HeroPropertySlides'
 import BrandLogo from './components/BrandLogo'
 import { buildWhatsAppHref } from '@/lib/whatsappUrl'
+import AboutSection from './components/AboutSection'
 import { useWhatsAppMessage } from '@/lib/useWhatsAppMessage'
 import NavDropdown from './components/NavDropdown'
 import { EditableText } from './components/EditableText'
@@ -604,7 +605,9 @@ export default function HomePage({
       </section>
       )}
 
-{/* ─── VUOI VENDERE? ─── */}
+<AboutSection lang={lang} />
+
+      {/* ─── VUOI VENDERE? ─── */}
       <section data-header-theme="light" style={{ padding: '3.5rem 0', background: '#f5f3f0' }}>
         <div className="site-width" style={{ textAlign: 'center' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.6rem, 4vw, 2.3rem)', margin: '0 0 .7rem', color: '#0c0c0a' }}>

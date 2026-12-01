@@ -7,7 +7,7 @@ import { useLang } from '@/lib/useLang'
 import { translations } from '@/lib/language'
 import { buildWhatsAppHref } from '@/lib/whatsappUrl'
 import { useWhatsAppMessage } from '@/lib/useWhatsAppMessage'
-import { COMPANY } from '@/lib/company'
+import { useCompany } from '@/lib/useCompany'
 
 const WA_RAW = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '393332397206'
 const MAIL = 'info@agenziamonferrato.it'
@@ -58,6 +58,7 @@ function IconMapPin({ className }: { className?: string }) {
 
 export default function Footer() {
   const lang = useLang()
+  const COMPANY = useCompany()
   const t = translations[lang]
   const year = new Date().getFullYear()
   const [siteCopy, setSiteCopy] = useState<SiteCopy>({})
@@ -189,6 +190,9 @@ export default function Footer() {
             {COMPANY.address ? ` ${COMPANY.address}.` : ''} {t.footerRights}
           </p>
           <div className="sf-legal">
+            {COMPANY.googleUrl.startsWith('https://') ? (
+              <a href={COMPANY.googleUrl} target="_blank" rel="noopener noreferrer">Google</a>
+            ) : null}
             <Link href="/privacy">{t.footerPrivacy}</Link>
             <span className="sf-sep">·</span>
             <Link href="/cookie">{t.footerCookies}</Link>
