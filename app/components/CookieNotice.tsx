@@ -17,6 +17,12 @@ export default function CookieNotice() {
     } catch {}
   }, [])
 
+  // Mentre l'avviso e aperto il selettore lingua si nasconde, per non coprire il tasto.
+  useEffect(() => {
+    document.documentElement.classList.toggle('cb-open', visible)
+    return () => document.documentElement.classList.remove('cb-open')
+  }, [visible])
+
   if (!visible) return null
   const en = lang === 'en'
 

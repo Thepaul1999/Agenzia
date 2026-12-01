@@ -69,3 +69,13 @@ select {
 }
 .ei-active:hover  { background: rgba(196, 98, 45, 0.06); }
 .ei-active:focus  { background: rgba(196, 98, 45, 0.1); outline-color: #c4622d; }
+/* Telefono: meno contenuti ripetuti e niente sovrapposizioni in basso. */
+html.cb-open .lang-switcher-wrap { display: none !important; }
+@media (max-width: 768px) {
+  .territory-section,
+  .sf-root .sf-ch-copy,
+  .sf-root .sf-left-signature,
+  .sf-root .sf-logo-intro,
+  .sf-root .sf-nav { display: none !important; }
+  .sf-root .sf-ch-title { font-size: 1.7rem !important; }
+}
