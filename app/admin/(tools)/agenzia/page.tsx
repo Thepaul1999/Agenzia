@@ -57,7 +57,7 @@ export default function AgenziaPage() {
 
   return (
     <main style={{ maxWidth: 720, margin: '0 auto', padding: '5rem 1rem 3rem', color: '#0c0c0a' }}>
-      <h1>Dati agenzia</h1>
+      <h1 style={{ fontSize: '2rem', fontWeight: 800, margin: '0 0 .3rem' }}>Dati agenzia</h1>
       <p style={{ color: '#55504a' }}>Quello che lasci vuoto non compare sul sito.</p>
       {values ? (
         <div style={{ display: 'grid', gap: '1rem' }}>
