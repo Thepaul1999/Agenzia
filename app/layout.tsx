@@ -1,6 +1,7 @@
 import './globals.css'
 import './home.css'
 import CookieNotice from './components/CookieNotice'
+import SmoothMotion from './components/SmoothMotion'
 import LanguageGateWrapper from './LanguageGateWrapper'
 import FixedHeader from './components/FixedHeader'
 import SiteAdminLayer from './components/SiteAdminLayer'
@@ -96,6 +97,7 @@ export default async function RootLayout({
             <main className="min-h-screen">
               <LanguageGateWrapper>{children}</LanguageGateWrapper>
         <CookieNotice />
+        <SmoothMotion />
             </main>
           </AdminDrawerProvider>
         </EditModeProvider>
