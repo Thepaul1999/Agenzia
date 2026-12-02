@@ -149,7 +149,9 @@ export default function HomePage({
   const safeProperties = Array.isArray(properties) ? properties : []
 
   // Slider nella hero: prima la schermata di benvenuto, poi fino a 5 immobili con foto.
-  const heroItems = safeProperties.filter((p) => p.immaginecopertina).slice(0, 5)
+  // Gli immobili stanno nella sezione sotto: la prima foto resta ferma (SHOW_HERO_SLIDER = true per riattivare lo scorrimento).
+  const SHOW_HERO_SLIDER = false
+  const heroItems = SHOW_HERO_SLIDER ? safeProperties.filter((p) => p.immaginecopertina).slice(0, 5) : []
   const heroTotal = heroItems.length > 0 ? heroItems.length + 1 : 1
   const [heroSlide, setHeroSlide] = useState(0)
   const [heroPaused, setHeroPaused] = useState(false)

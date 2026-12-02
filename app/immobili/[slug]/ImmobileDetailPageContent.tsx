@@ -516,16 +516,7 @@ export default async function ImmobileDetailPageContent({
               title={displayTitle}
               supabaseUrl={process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}
               lang={lang}
-              autoAdvanceMs={heroPhotos.length > 1 ? 6000 : 0}
-              thumbnailsHint={
-                heroPhotos.length > 1
-                  ? lang === 'en'
-                    ? 'All photos — scroll or tap a thumbnail'
-                    : 'Tutte le foto — scorri o tocca una miniatura'
-                  : lang === 'en'
-                    ? 'Cover photo'
-                    : 'Foto in evidenza'
-              }
+              autoAdvanceMs={0}
             />
           </div>
         ) : (
@@ -771,7 +762,6 @@ export default async function ImmobileDetailPageContent({
                 url={waUrl}
                 label={t.contactOnWhatsapp}
               />
-              <p className="det-wa-note">{t.whatsappHint}</p>
             </div>
 
             <div className="det-contact-card">

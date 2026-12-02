@@ -10,7 +10,7 @@ import Lenis from 'lenis'
  * - le sezioni e le schede sotto lo schermo compaiono con una leggera salita.
  * Niente di tutto questo parte con «riduci animazioni» attivo, né nell'area admin.
  */
-const REVEAL = 'main section, .imm-card, .det-card, .proof-item, .sf-contact-card'
+const REVEAL = '.imm-card, .proof-item, .sf-contact-card'
 
 export default function SmoothMotion() {
   const pathname = usePathname()
