@@ -235,6 +235,24 @@ export default function ImageGallery({
           min-width: 0;
         }
 
+        /* Miniature tutte visibili, a righe: niente scorrimento laterale. */
+        .gallery-strip-row .gallery-nav {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          overflow: visible;
+          scroll-snap-type: none;
+        }
+        .gallery-strip-row .gallery-thumb {
+          width: calc(20% - 0.4rem);
+          height: auto;
+          aspect-ratio: 4 / 3;
+        }
+        .gallery-strip-scroll { display: none !important; }
+        @media (max-width: 640px) {
+          .gallery-strip-row .gallery-thumb { width: calc(25% - 0.4rem); }
+        }
+
         .gallery-strip-scroll {
           flex-shrink: 0;
           width: 36px;
