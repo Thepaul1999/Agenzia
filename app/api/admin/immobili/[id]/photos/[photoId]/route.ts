@@ -26,25 +26,38 @@ export async function DELETE(request: Request, { params }: Params) {
       return NextResponse.json({ error: 'Foto non trovata' }, { status: 404 })
     }
 
-    // Delete da storage
-    const { error: storageError } = await supabase.storage
+    // Se era la copertina, prende il suo posto la foto successiva.
+    const { data: imm, error: immError } = await supabase
       .from('immobili')
-      .remove([fotoRecord.filename])
+      .select('immaginecopertina')
+      .eq('id', immobileId)
+      .single()
+    if (immError) return NextResponse.json({ error: immError.message }, { status: 500 })
 
-    if (storageError) {
-      console.error('Storage delete error:', storageError)
-      // Continua comunque col delete dal DB
+    if (imm.immaginecopertina === fotoRecord.filename) {
+      const { data: next, error: nextError } = await supabase
+        .from('immobili_foto')
+        .select('filename')
+        .eq('immobile_id', immobileId)
+        .neq('id', photoId)
+        .order('ordine', { ascending: true })
+        .limit(1)
+      if (nextError) return NextResponse.json({ error: nextError.message }, { status: 500 })
+      const { error: coverError } = await supabase
+        .from('immobili')
+        .update({ immaginecopertina: next[0]?.filename ?? null })
+        .eq('id', immobileId)
+      if (coverError) return NextResponse.json({ error: coverError.message }, { status: 500 })
     }
 
-    // Delete da database
-    const { error: dbError } = await supabase
-      .from('immobili_foto')
-      .delete()
-      .eq('id', photoId)
-
+    const { error: dbError } = await supabase.from('immobili_foto').delete().eq('id', photoId)
     if (dbError) {
       return NextResponse.json({ error: dbError.message }, { status: 500 })
     }
+
+    // Il file si toglie per ultimo: se qualcosa va storto prima, la foto non è persa.
+    const { error: storageError } = await supabase.storage.from('immobili').remove([fotoRecord.filename])
+    if (storageError) console.error('Storage delete error:', storageError)
 
     console.log(`✓ Foto eliminata: ${fotoRecord.filename}`)
     return NextResponse.json({ success: true })

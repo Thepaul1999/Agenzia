@@ -58,7 +58,11 @@ export async function PATCH(request: Request, { params }: Params) {
         const val = formData.get(key)
         if (val === null) continue
         if (key === 'prezzo' || key === 'mq' || key === 'locali' || key === 'lat' || key === 'lng') {
-          if (val === '' || String(val).trim() === '') continue
+          if (String(val).trim() === '') {
+            // Campo svuotato apposta (es. prezzo su richiesta). Il punto sulla mappa invece resta quello che c'è.
+            if (key !== 'lat' && key !== 'lng') update[key] = null
+            continue
+          }
           const n = Number(val)
           if (!Number.isFinite(n)) continue
           update[key] = n
@@ -97,7 +101,7 @@ export async function PATCH(request: Request, { params }: Params) {
             const arrayBuf = await foto.arrayBuffer()
             const { error: supabaseError } = await supabase.storage
               .from('immobili')
-              .upload(filename, await cleanPhoto(arrayBuf, foto.type), { contentType: foto.type, upsert: true })
+              .upload(filename, await cleanPhoto(arrayBuf, foto.type), { contentType: foto.type, upsert: false })
 
             if (supabaseError) {
               console.error('Supabase upload error:', supabaseError)
@@ -184,33 +188,66 @@ export async function PATCH(request: Request, { params }: Params) {
       Number.isFinite(latRaw) &&
       Number.isFinite(lngRaw)
 
+    const { data: current } = await supabase
+      .from('immobili')
+      .select('indirizzo, citta, lat, lng, posizione_approssimativa')
+      .eq('id', id)
+      .maybeSingle()
+    if (!current) return NextResponse.json({ error: 'Immobile non trovato' }, { status: 404 })
+
+    const stored =
+      current.lat !== null && current.lng !== null ? { lat: Number(current.lat), lng: Number(current.lng) } : null
+    // Il modulo rimanda sempre il punto già salvato: se non è cambiato non va spostato di nuovo.
+    const sent =
+      hasClientCoords &&
+      !(stored && Math.abs(stored.lat - latRaw) < 1e-9 && Math.abs(stored.lng - lngRaw) < 1e-9)
+        ? { lat: latRaw, lng: lngRaw }
+        : null
     if (hasClientCoords) {
-      const approx = update.posizione_approssimativa !== false
-      const pos = approx ? applyPrivacyJitter(latRaw, lngRaw, id) : { lat: latRaw, lng: lngRaw }
+      delete update.lat
+      delete update.lng
+    }
+
+    const text = (key: 'indirizzo' | 'citta') => String((key in update ? update[key] : current[key]) ?? '').trim()
+    const hasAddress = 'indirizzo' in update || 'citta' in update
+    const addressChanged =
+      text('indirizzo') !== (current.indirizzo ?? '').trim() || text('citta') !== (current.citta ?? '').trim()
+    const wasApproximate = current.posizione_approssimativa === true
+    const approximate = (update.posizione_approssimativa ?? wasApproximate) !== false
+
+    let point = sent
+    if (!point && hasAddress && (addressChanged || !stored || (wasApproximate && !approximate))) {
+      // Anche passando da approssimativa a esatta: il punto salvato era spostato apposta, quello vero viene dall'indirizzo.
+      point = await geocodeItaliaAddress({
+        indirizzo: text('indirizzo') || null,
+        citta: text('citta') || null,
+      }).catch(() => null) // servizio mappe irraggiungibile: il resto dell'annuncio si salva comunque
+    }
+    if (!point && approximate && !wasApproximate) point = stored
+    if (point) {
+      const pos = approximate ? applyPrivacyJitter(point.lat, point.lng, id) : point
       update.lat = pos.lat
       update.lng = pos.lng
-    } else {
-      const addr = String(update.indirizzo ?? '').trim()
-      const city = String(update.citta ?? '').trim()
-      if (addr || city) {
-        const geo = await geocodeItaliaAddress({ indirizzo: addr || null, citta: city || null })
-        if (geo) {
-          const approx = update.posizione_approssimativa !== false
-          const pos = approx ? applyPrivacyJitter(geo.lat, geo.lng, id) : geo
-          update.lat = pos.lat
-          update.lng = pos.lng
-        }
+    }
+
+    if (Object.keys(update).length > 0) {
+      const { error } = await supabase.from('immobili').update(update).eq('id', id)
+      if (error) {
+        console.error('Supabase update error:', error)
+        return NextResponse.json({ error: error.message }, { status: 500 })
       }
     }
 
-    const { error } = await supabase.from('immobili').update(update).eq('id', id)
-    if (error) {
-      console.error('Supabase update error:', error)
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
-
     // Risposta con optional warning se upload fallito
-    const response: any = { success: true }
+    const response: {
+      success: true
+      posizione?: { lat: number; lng: number }
+      warning?: string
+    } = { success: true }
+    // Il punto salvato può differire da quello inviato: il modulo deve ripartire da questo.
+    const lat = update.lat ?? current.lat
+    const lng = update.lng ?? current.lng
+    if (lat !== null && lng !== null) response.posizione = { lat: Number(lat), lng: Number(lng) }
     if (uploadError) {
       response.warning = uploadError
     }

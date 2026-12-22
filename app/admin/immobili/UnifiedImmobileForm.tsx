@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import PhotoHeroCarousel from './PhotoHeroCarousel'
 import FormLocationMap from './FormLocationMap'
+import { buildEditSlots, caricaFoto, type EditSlot, type PhotoRow } from '@/lib/fotoAnnuncio'
 import {
   TIPOLOGIE,
   STATI_CONSERVAZIONE,
@@ -46,32 +47,6 @@ function imgUrl(p: string | null) {
   if (!p) return null
   if (p.startsWith('http') || p.startsWith('/')) return p
   return `${SUPABASE_URL}/storage/v1/object/public/immobili/${p}`
-}
-
-type PhotoRow = { id: string; filename: string; ordine: number }
-
-type EditSlot =
-  | { kind: 'saved'; photoId: string | null; filename: string }
-  | { kind: 'pending'; tempId: string; file: File; preview: string }
-
-function buildEditSlots(item: Immobile, photos: PhotoRow[]): EditSlot[] {
-  const sorted = [...photos].sort((a, b) => a.ordine - b.ordine)
-  const cover = item.immaginecopertina
-  const slots: EditSlot[] = []
-  if (cover) {
-    const inG = sorted.find(p => p.filename === cover)
-    if (inG) {
-      const rest = sorted.filter(p => p.filename !== cover)
-      slots.push({ kind: 'saved', photoId: inG.id, filename: cover })
-      for (const p of rest) slots.push({ kind: 'saved', photoId: p.id, filename: p.filename })
-    } else {
-      slots.push({ kind: 'saved', photoId: null, filename: cover })
-      for (const p of sorted) slots.push({ kind: 'saved', photoId: p.id, filename: p.filename })
-    }
-  } else {
-    for (const p of sorted) slots.push({ kind: 'saved', photoId: p.id, filename: p.filename })
-  }
-  return slots
 }
 
 /** Scelta a pulsante (selezionata = scura): più semplice di radio e checkbox piccoli. */
@@ -167,7 +142,9 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
 
-  const [photos, setPhotos] = useState<PhotoRow[]>([])
+  /** Finché la galleria non è arrivata non si può salvare: le foto mancanti verrebbero cancellate. */
+  const [galleryState, setGalleryState] = useState<'loading' | 'ready' | 'error'>(isNew ? 'ready' : 'loading')
+  const [galleryAttempt, setGalleryAttempt] = useState(0)
 
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -190,16 +167,6 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
   const savedAddressKey = `${(item?.indirizzo ?? '').trim()}|${(item?.citta ?? '').trim()}`
   const currentAddressKey = `${form.indirizzo.trim()}|${form.citta.trim()}`
   const addressMatchesSaved = !isNew && currentAddressKey === savedAddressKey
-
-  const photosKey = useMemo(() => photos.map(p => `${p.id}:${p.filename}`).join('|'), [photos])
-
-  useEffect(() => {
-    if (isNew || !item) return
-    setEditSlots(prev => {
-      if (prev.some(s => s.kind === 'pending')) return prev
-      return buildEditSlots(item, photos)
-    })
-  }, [isNew, item?.id, item?.immaginecopertina, photosKey])
 
   const editCarouselUrls = useMemo(() => {
     if (isNew || !item) return []
@@ -257,13 +224,24 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
 
   // Load existing photos in edit mode
   useEffect(() => {
-    if (!isNew && item) {
-      fetch(`/api/admin/immobili/${item.id}/photos`)
-        .then(r => r.json())
-        .then(d => setPhotos((d.photos ?? []) as PhotoRow[]))
-        .catch(() => {})
+    if (isNew || !item) return
+    let cancelled = false
+    setGalleryState('loading')
+    fetch(`/api/admin/immobili/${item.id}/photos`)
+      .then(async r => {
+        const d = (await r.json()) as { photos?: PhotoRow[] }
+        if (!r.ok || !d.photos) throw new Error('galleria non disponibile')
+        if (cancelled) return
+        setEditSlots(buildEditSlots(item.immaginecopertina, d.photos))
+        setGalleryState('ready')
+      })
+      .catch(() => {
+        if (!cancelled) setGalleryState('error')
+      })
+    return () => {
+      cancelled = true
     }
-  }, [isNew, item?.id, item?.immaginecopertina])
+  }, [isNew, item?.id, item?.immaginecopertina, galleryAttempt])
 
   const set = (k: string, v: unknown) => setForm(f => ({ ...f, [k]: v }))
 
@@ -360,6 +338,7 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
   }
 
   async function handleSave() {
+    if (galleryState !== 'ready') return
     for (const n of [1, 2, 5]) {
       const msg = validateStep(n)
       if (msg) {
@@ -408,30 +387,24 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
           1000,
         )
       } else {
-        const pending = editSlots.filter((s): s is Extract<EditSlot, { kind: 'pending' }> => s.kind === 'pending')
-        let uploadedNames: string[] = []
-        if (pending.length > 0) {
-          const upFd = new FormData()
-          for (const p of pending) upFd.append('photos', p.file)
-          const upRes = await fetch(`/api/admin/immobili/${item!.id}/photos/upload`, { method: 'POST', body: upFd })
-          const upData = await upRes.json()
-          if (!upRes.ok) throw new Error(upData.error ?? 'Errore upload foto')
-          const list = (upData.photos ?? []) as Array<{ filename: string }>
-          uploadedNames = list.map(p => p.filename)
-          if (uploadedNames.length !== pending.length) {
-            const detailList = Array.isArray(upData.errors) ? upData.errors.join(' · ') : ''
-            const hint =
-              'Formati ammessi: JPEG, PNG, WebP, HEIC/HEIF. Max 10 MB per file. Se usi iPhone, prova “Più compatibile” nelle impostazioni fotocamera oppure esporta in JPEG.'
-            const base = upData.warning
-              ? String(upData.warning)
-              : `Caricate ${uploadedNames.length} foto su ${pending.length}.`
-            throw new Error(
-              detailList ? `${base} Dettagli: ${detailList}` : `${base} ${hint}`,
-            )
+        // Ogni foto caricata diventa subito «salvata»: se una fallisce, riprovando partono solo le mancanti.
+        const order: string[] = []
+        for (const slot of editSlots) {
+          if (slot.kind === 'saved') {
+            order.push(slot.filename)
+            continue
           }
+          const row = await caricaFoto(item!.id, slot.file)
+          order.push(row.filename)
+          setEditSlots(prev =>
+            prev.map(s =>
+              s.kind === 'pending' && s.tempId === slot.tempId
+                ? { kind: 'saved', photoId: row.id, filename: row.filename }
+                : s,
+            ),
+          )
+          URL.revokeObjectURL(slot.preview)
         }
-        let ui = 0
-        const order = editSlots.map(s => (s.kind === 'pending' ? uploadedNames[ui++]! : s.filename))
         const syncRes = await fetch(`/api/admin/immobili/${item!.id}/photos/sync-layout`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -444,6 +417,7 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
         const data = await res.json()
         if (!res.ok) throw new Error(data.error ?? 'Errore salvataggio')
         if (data.warning) setWarning(data.warning)
+        if (data.posizione) setMapPreview(data.posizione)
 
         setSaved(true)
         onPersisted?.()
@@ -541,6 +515,13 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
       ) : (
         <div>
           <label className={lbl}>📸 Foto — carica tutte insieme (max consigliato 15). La prima in griglia è la copertina. Trascina per riordinare.</label>
+          {galleryState === 'loading' && <p className="text-sm text-neutral-500 mb-3">Caricamento foto…</p>}
+          {galleryState === 'error' && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 mb-3 text-sm text-red-700">
+              Non riesco a leggere le foto di questo annuncio. Per non rischiare di cancellarle, il salvataggio è sospeso.{' '}
+              <button type="button" className="font-bold underline" onClick={() => setGalleryAttempt(n => n + 1)}>Riprova</button>
+            </div>
+          )}
           {editCarouselUrls.length > 0 && <PhotoHeroCarousel urls={editCarouselUrls} intervalMs={5000} />}
           {editSlots.length > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: '.75rem', marginBottom: '1rem' }}>
@@ -607,6 +588,7 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
           <button
             type="button"
             onClick={() => editFileRef.current?.click()}
+            disabled={galleryState !== 'ready' || saving}
             className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 px-4 py-2.5 text-sm font-semibold hover:border-neutral-900 transition-colors"
           >
             + {editSlots.length === 0 ? 'Aggiungi foto' : 'Aggiungi altre foto'}
@@ -873,7 +855,7 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
             Avanti →
           </button>
         ) : (
-          <button type="button" onClick={handleSave} disabled={saving || saved}
+          <button type="button" onClick={handleSave} disabled={saving || saved || galleryState !== 'ready'}
             className="inline-flex items-center justify-center rounded-xl bg-neutral-900 px-6 py-3 text-sm font-semibold text-white hover:bg-neutral-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors">
             {saving ? 'Salvataggio…' : saved ? '✓ Salvato' : isNew ? (form.pubblicato ? 'Crea e pubblica' : 'Salva in bozza') : 'Salva modifiche'}
           </button>
