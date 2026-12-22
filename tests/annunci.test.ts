@@ -343,3 +343,15 @@ describe('cambio copertina dalla scheda', () => {
     expect(sito.supabase.file.has('a.jpg')).toBe(true)
   })
 })
+
+describe('nota privacy vicino ai contatti', () => {
+  it('compare nella scheda, in italiano e in inglese, con il link all’informativa', async () => {
+    await creaAnnuncio()
+    const apri = (lang: string) =>
+      fetch(`${sito.url}/immobili/cascina-di-prova`, { headers: { cookie: `lang=${lang}` } }).then(r => r.text())
+    const italiano = await apri('it')
+    expect(italiano).toContain('usiamo i tuoi dati solo per gestire la tua richiesta')
+    expect(italiano).toContain('href="/privacy"')
+    expect(await apri('en')).toContain('we use your details only to handle your request')
+  })
+})

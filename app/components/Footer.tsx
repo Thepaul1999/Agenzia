@@ -8,6 +8,7 @@ import { translations } from '@/lib/language'
 import { buildWhatsAppHref } from '@/lib/whatsappUrl'
 import { useWhatsAppMessage } from '@/lib/useWhatsAppMessage'
 import { useCompany } from '@/lib/useCompany'
+import PrivacyNote from './PrivacyNote'
 
 const WA_RAW = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '393332397206'
 const MAIL = 'info@agenziamonferrato.it'
@@ -167,6 +168,7 @@ export default function Footer() {
                   <span className="sf-hours-text">{t.hoursText}</span>
                 </div>
               </div>
+              <PrivacyNote lang={lang} className="sf-privacy-note" />
             </div>
           </div>
         </div>
@@ -372,6 +374,8 @@ export default function Footer() {
           border-radius: 16px;
           overflow: hidden;
         }
+        .sf-privacy-note { margin: .9rem 0 0; font-size: .8rem; line-height: 1.6; color: rgba(255,255,255,.72); }
+        .sf-privacy-note a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
         .sf-contact-row {
           display: flex;
           align-items: center;
