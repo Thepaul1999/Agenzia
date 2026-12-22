@@ -12,7 +12,7 @@ export async function countImmobileViewsThisMonthById(
   const out: Record<string, number> = {}
   if (immobileIds.length === 0) return out
   try {
-    if (!process.env.SUPABASE_SERVICE_ROLE_KEY && !process.env.NEXT_PUBLIC_SUPABASE_SECRET_KEY) {
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return out
     }
     const admin = createAdminClient()
