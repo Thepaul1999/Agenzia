@@ -9,6 +9,7 @@ type Props = {
 export default function WhatsAppButton({ url, label, compact = false }: Props) {
   return (
     <a
+      className="wa-btn tap"
       href={url}
       target="_blank"
       rel="noopener noreferrer"
@@ -17,7 +18,6 @@ export default function WhatsAppButton({ url, label, compact = false }: Props) {
         alignItems: 'center',
         justifyContent: 'center',
         gap: compact ? '0.35rem' : '0.5rem',
-        background: '#25D366',
         color: '#fff',
         borderRadius: 999,
         fontFamily: 'var(--font-body)',
@@ -28,16 +28,6 @@ export default function WhatsAppButton({ url, label, compact = false }: Props) {
         textDecoration: 'none',
         padding: compact ? '0.45rem 1rem' : '0.75rem 1.4rem',
         width: compact ? undefined : '100%',
-        transition: 'transform .15s, background .2s',
-        boxShadow: '0 4px 16px rgba(37,211,102,.28)',
-      }}
-      onMouseEnter={e => {
-        ;(e.currentTarget as HTMLAnchorElement).style.background = '#1dba57'
-        ;(e.currentTarget as HTMLAnchorElement).style.transform  = 'translateY(-2px)'
-      }}
-      onMouseLeave={e => {
-        ;(e.currentTarget as HTMLAnchorElement).style.background = '#25D366'
-        ;(e.currentTarget as HTMLAnchorElement).style.transform  = 'translateY(0)'
       }}
     >
       {/* WhatsApp icon SVG */}

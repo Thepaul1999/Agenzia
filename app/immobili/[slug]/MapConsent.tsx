@@ -12,6 +12,7 @@ export default function MapConsent({ lang, children }: { lang: 'it' | 'en'; chil
     <div style={{ padding: '1.5rem', textAlign: 'center', border: '1.5px solid #e9e4dd', borderRadius: 16, background: '#f5f3f0' }}>
       <button
         type="button"
+        className="tap"
         onClick={() => setShown(true)}
         style={{ minHeight: 44, padding: '0 1.4rem', border: 0, borderRadius: 999, background: '#c4622d', color: '#fff', fontWeight: 800, cursor: 'pointer' }}
       >

@@ -136,7 +136,7 @@ export default function Footer() {
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="sf-wa-icon-btn"
+                      className="sf-wa-icon-btn tap"
                       aria-label={t.footerWaAria}
                       title={t.footerWaAria}
                     >

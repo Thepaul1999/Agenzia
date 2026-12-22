@@ -18,6 +18,7 @@ export default function ButtonBlock({ block }: { block: Block }) {
 
   const content = (
     <span
+      className={p.href ? 'tap' : undefined}
       style={{
         display: 'inline-flex',
         alignItems: 'center',

@@ -32,13 +32,13 @@ export default function MobileContactBar() {
   return (
     <>
       <nav className="mcb" aria-label={en ? 'Contact us' : 'Contattaci'}>
-        <a className="mcb-btn mcb-call" href={TEL_HREF}>
+        <a className="mcb-btn mcb-call tap" href={TEL_HREF}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
           </svg>
           {en ? 'Call' : 'Chiama'}
         </a>
-        <a className="mcb-btn mcb-wa" href={buildWhatsAppHref(WA_RAW, waMessage)} target="_blank" rel="noopener noreferrer">
+        <a className="mcb-btn mcb-wa tap" href={buildWhatsAppHref(WA_RAW, waMessage)} target="_blank" rel="noopener noreferrer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.5.07-.76.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.07 4.57.71.31 1.26.49 1.7.63.71.23 1.37.2 1.87.12.57-.09 1.76-.72 2-1.42.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37A9.8 9.8 0 0 1 2.2 12C2.2 6.6 6.6 2.2 12 2.2c2.64 0 5.1 1.03 6.96 2.9A9.8 9.8 0 0 1 21.8 12c0 5.4-4.4 9.8-9.8 9.8z" />
           </svg>

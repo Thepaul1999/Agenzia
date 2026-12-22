@@ -28,6 +28,7 @@ export default function ButtonGroupBlock({ block }: { block: Block }) {
         const variant = VARIANTS[b.variant || 'primary'] || VARIANTS.primary
         const inner = (
           <span
+            className={b.href ? 'tap' : undefined}
             style={{
               display: 'inline-flex',
               alignItems: 'center',

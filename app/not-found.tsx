@@ -15,8 +15,8 @@ export default function NotFound() {
           : 'La pagina che cerchi non esiste o è stata spostata. Puoi tornare alla home o guardare gli immobili disponibili.'}
       </p>
       <div className="nf-actions">
-        <Link href="/home" className="nf-btn nf-btn--primary">{en ? 'Back to home' : 'Torna alla home'}</Link>
-        <Link href="/immobili" className="nf-btn">{en ? 'View properties' : 'Vedi gli immobili'}</Link>
+        <Link href="/home" className="nf-btn nf-btn--primary tap">{en ? 'Back to home' : 'Torna alla home'}</Link>
+        <Link href="/immobili" className="nf-btn tap">{en ? 'View properties' : 'Vedi gli immobili'}</Link>
       </div>
       <style>{`
         .nf-wrap { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 7rem 1.4rem 4rem; font-family: var(--font-body); }

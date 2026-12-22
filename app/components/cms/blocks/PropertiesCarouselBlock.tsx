@@ -75,7 +75,7 @@ export default function PropertiesCarouselBlock({ block, context }: Props) {
           </div>
           {p.showCta && (
             <Link href={propertyBasePath} style={{ marginLeft: 'auto', textDecoration: 'none' }}>
-              <span style={{
+              <span className="tap" style={{
                 display: 'inline-flex', alignItems: 'center', padding: '.65rem 1.2rem', borderRadius: 999,
                 fontFamily: 'var(--font-body)', fontSize: '.72rem', fontWeight: 700, letterSpacing: '.06em',
                 textTransform: 'uppercase', border: '1.5px solid #0c0c0a', color: '#0c0c0a',

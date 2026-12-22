@@ -27,10 +27,10 @@ export default function ContactCardBlock({ block }: { block: Block }) {
       ...buildLayoutStyle(block.layout),
     }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
-        <a href={waHref} target="_blank" rel="noopener noreferrer" style={pillStyle('#c4622d')}>
+        <a className="tap" href={waHref} target="_blank" rel="noopener noreferrer" style={pillStyle('#c4622d')}>
           WhatsApp ↗
         </a>
-        <a href={mailHref} style={pillStyle('rgba(255,255,255,.08)')}>
+        <a className="tap" href={mailHref} style={pillStyle('rgba(255,255,255,.08)')}>
           {p.mail || 'mail@'}
         </a>
         <a href={telHref} style={{ color: 'rgba(255,255,255,.85)', textDecoration: 'none' }}>
