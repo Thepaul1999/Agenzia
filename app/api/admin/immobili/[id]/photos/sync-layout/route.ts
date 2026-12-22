@@ -29,56 +29,51 @@ export async function POST(request: Request, { params }: Params) {
       return NextResponse.json({ error: 'Immobile non trovato' }, { status: 404 })
     }
 
-    const { data: rows } = await supabase
+    const { data: rows, error: rowsErr } = await supabase
       .from('immobili_foto')
       .select('id, filename')
       .eq('immobile_id', immobileId)
+    if (rowsErr) return NextResponse.json({ error: rowsErr.message }, { status: 500 })
 
-    const oldAll = new Set<string>()
+    const oldAll = new Set<string>(rows.map((r) => r.filename))
     if (imm.immaginecopertina) oldAll.add(imm.immaginecopertina)
-    for (const r of rows ?? []) oldAll.add(r.filename)
 
-    const newSet = new Set(order)
-    for (const fn of oldAll) {
-      if (!newSet.has(fn)) {
-        await supabase.storage.from('immobili').remove([fn])
-      }
+    if (new Set(order).size !== order.length || order.some((fn) => !oldAll.has(fn))) {
+      return NextResponse.json(
+        { error: 'Le foto sono cambiate nel frattempo: ricarica la pagina e riprova' },
+        { status: 400 },
+      )
     }
-
-    for (const r of rows ?? []) {
-      if (!newSet.has(r.filename)) {
-        await supabase.from('immobili_foto').delete().eq('id', r.id)
-      }
-    }
-
-    const cover = order[0]
-    const gallery = order.slice(1)
 
     const { error: updErr } = await supabase
       .from('immobili')
-      .update({ immaginecopertina: cover })
+      .update({ immaginecopertina: order[0] })
       .eq('id', immobileId)
-    if (updErr) {
-      return NextResponse.json({ error: updErr.message }, { status: 500 })
+    if (updErr) return NextResponse.json({ error: updErr.message }, { status: 500 })
+
+    // La posizione nella lista vale per tutte le righe, copertina compresa.
+    for (const [i, filename] of order.entries()) {
+      const existing = rows.find((r) => r.filename === filename)
+      const { error } = existing
+        ? await supabase.from('immobili_foto').update({ ordine: i }).eq('id', existing.id)
+        : i === 0
+          ? { error: null } // copertina senza riga in galleria: basta il campo sull'immobile
+          : await supabase.from('immobili_foto').insert({ immobile_id: immobileId, filename, ordine: i })
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    const { data: rowsAfter } = await supabase
-      .from('immobili_foto')
-      .select('id, filename')
-      .eq('immobile_id', immobileId)
+    const keep = new Set(order)
+    const removedRows = rows.filter((r) => !keep.has(r.filename)).map((r) => r.id)
+    if (removedRows.length > 0) {
+      const { error } = await supabase.from('immobili_foto').delete().in('id', removedRows)
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    }
 
-    for (let i = 0; i < gallery.length; i++) {
-      const fn = gallery[i]
-      const existing = rowsAfter?.find((r) => r.filename === fn)
-      if (existing) {
-        await supabase.from('immobili_foto').update({ ordine: i }).eq('id', existing.id)
-      } else {
-        await supabase.from('immobili_foto').insert({
-          immobile_id: immobileId,
-          filename: fn,
-          ordine: i,
-        })
-      }
+    // I file si tolgono per ultimi: se qualcosa va storto prima, nessuna foto è persa.
+    const removedFiles = [...oldAll].filter((fn) => !keep.has(fn))
+    if (removedFiles.length > 0) {
+      const { error } = await supabase.storage.from('immobili').remove(removedFiles)
+      if (error) console.error('Foto non rimosse dall’archivio:', error.message)
     }
 
     return NextResponse.json({ success: true })

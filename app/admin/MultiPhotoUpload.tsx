@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useRef } from 'react'
+import { caricaFoto } from '@/lib/fotoAnnuncio'
 
 type Photo = {
   id: string
@@ -58,31 +59,17 @@ export default function MultiPhotoUpload({ immobileId, photos, onPhotosChange }:
     setError('')
 
     try {
-      const formData = new FormData()
-      for (let i = 0; i < fileList.length; i++) {
-        formData.append('photos', fileList[i])
+      const caricate: Photo[] = []
+      const errori: string[] = []
+      for (const file of Array.from(fileList)) {
+        try {
+          caricate.push(await caricaFoto(immobileId, file))
+        } catch (err) {
+          errori.push(err instanceof Error ? err.message : String(err))
+        }
       }
-
-      const response = await fetch(`/api/admin/immobili/${immobileId}/photos/upload`, {
-        method: 'POST',
-        body: formData,
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data.error || 'Errore upload')
-        return
-      }
-
-      if (data.warning) {
-        setError(`⚠️ ${data.warning}`)
-      }
-
-      // Aggiungi foto appena caricate alla lista
-      const updatedPhotos = [...photos, ...(data.photos || [])]
-      updatedPhotos.sort((a, b) => a.ordine - b.ordine)
-      onPhotosChange(updatedPhotos)
+      if (errori.length > 0) setError(`⚠️ ${errori.join(' · ')}`)
+      onPhotosChange([...photos, ...caricate].sort((a, b) => a.ordine - b.ordine))
 
       // Reset file input
       if (fileInputRef.current) fileInputRef.current.value = ''

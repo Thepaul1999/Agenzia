@@ -57,11 +57,19 @@ export async function POST(request: Request, { params }: Params) {
 
       // Upload a Supabase Storage
       const filename = `${immobileId}/${Date.now()}-${i}.${ext}`
-      const arrayBuf = await foto.arrayBuffer()
+      let pulita: Uint8Array
+      try {
+        pulita = await cleanPhoto(await foto.arrayBuffer(), foto.type)
+      } catch (err) {
+        console.error(`Foto non leggibile ${foto.name}:`, err)
+        const heic = foto.type === 'image/heic' || foto.type === 'image/heif'
+        errors.push(`${foto.name}: ${heic ? 'formato HEIC non supportato, salvala come JPEG' : 'foto non leggibile'}`)
+        continue
+      }
 
       const { error: uploadError } = await supabase.storage
         .from('immobili')
-        .upload(filename, await cleanPhoto(arrayBuf, foto.type), {
+        .upload(filename, pulita, {
           contentType: foto.type,
           upsert: false,
         })

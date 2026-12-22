@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
 import ImmobileMapDetail from './ImmobileMapDetail'
 import MultiPhotoUpload from '../../admin/MultiPhotoUpload'
+import { preparaFoto } from '@/lib/fotoAnnuncio'
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
 
@@ -160,12 +161,13 @@ export default function ImmobileEditModal({ immobile, onClose, onSave }: Props) 
         ['locali', form.locali],
       ]
       fields.forEach(([k, v]) => fd.append(k, v))
-      if (foto) fd.append('foto_copertina', foto)
+      if (foto) fd.append('foto_copertina', await preparaFoto(foto))
 
       const res = await fetch(`/api/admin/immobili/${immobile.id}`, { method: 'PATCH', body: fd })
       const data = await res.json()
 
       if (!res.ok) throw new Error(data.error ?? 'Errore salvataggio')
+      if (data.warning) throw new Error(`Dati salvati, ma la copertina no. ${data.warning}`)
 
       setSuccess(true)
       onSave?.()

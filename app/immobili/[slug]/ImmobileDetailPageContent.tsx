@@ -115,7 +115,8 @@ export default async function ImmobileDetailPageContent({
   const galleryPhotos =
     coverFn && !coverInGallery
       ? [{ id: `cover-${immobile.id}`, filename: coverFn, ordine: -1 }, ...photosList]
-      : photosList
+      : // La copertina scelta dall'admin è sempre la prima foto.
+        [...photosList.filter(p => p.filename === coverFn), ...photosList.filter(p => p.filename !== coverFn)]
 
   /** Galleria hero: fallback se in DB c’è solo copertina senza righe in gallery (stato anomalo) */
   const heroPhotos =
