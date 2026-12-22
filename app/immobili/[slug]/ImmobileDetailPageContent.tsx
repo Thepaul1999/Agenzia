@@ -14,6 +14,7 @@ import RemoveFromFeaturedButton from '@/app/immobili/RemoveFromFeaturedButton'
 import DeleteImmobileButton from './DeleteImmobileButton'
 import DetailMap from './DetailMap'
 import MapConsent from './MapConsent'
+import PrivacyNote from '@/app/components/PrivacyNote'
 import { buildWhatsAppHref } from '@/lib/whatsappUrl'
 import { buildWhatsAppText } from '@/lib/whatsappMessage'
 import { isAdminSession } from '@/lib/adminSession'
@@ -333,6 +334,7 @@ export default async function ImmobileDetailPageContent({
           padding: .3rem .75rem; border-radius: 999px; margin-bottom: 1rem;
         }
 
+        .det-wa-note a { color: var(--tc); font-weight: 700; }
         .det-wa-note {
           font-size: .75rem; color: var(--mid); text-align: center;
           margin-top: .75rem; line-height: 1.5;
@@ -763,6 +765,7 @@ export default async function ImmobileDetailPageContent({
                 url={waUrl}
                 label={t.contactOnWhatsapp}
               />
+              <PrivacyNote lang={lang} className="det-wa-note" />
             </div>
 
             <div className="det-contact-card">

@@ -8,6 +8,6 @@ export const COMPANY = {
   address: '', // Via e numero civico, CAP, comune
   email: 'info@agenziamonferrato.it',
   phone: '+39 333 239 7206',
-  lastUpdate: '1 dicembre 2026',
-  lastUpdateEn: 'December 1, 2026',
+  lastUpdate: '22 dicembre 2026',
+  lastUpdateEn: 'December 22, 2026',
 }
