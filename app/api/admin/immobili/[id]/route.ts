@@ -98,12 +98,16 @@ export async function PATCH(request: Request, { params }: Params) {
             uploadError = `Estensione non valida: .${ext}`
           } else {
             const filename = `${id}-${Date.now()}.${ext}`
-            const arrayBuf = await foto.arrayBuffer()
-            const { error: supabaseError } = await supabase.storage
-              .from('immobili')
-              .upload(filename, await cleanPhoto(arrayBuf, foto.type), { contentType: foto.type, upsert: false })
+            const pulita = await cleanPhoto(await foto.arrayBuffer(), foto.type).catch(() => null)
+            const { error: supabaseError } = pulita
+              ? await supabase.storage
+                  .from('immobili')
+                  .upload(filename, pulita, { contentType: foto.type, upsert: false })
+              : { error: null }
 
-            if (supabaseError) {
+            if (!pulita) {
+              uploadError = `${foto.name}: foto non leggibile`
+            } else if (supabaseError) {
               console.error('Supabase upload error:', supabaseError)
               uploadError = `Errore upload: ${supabaseError.message || 'Sconosciuto'}`
             } else {
@@ -190,7 +194,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
     const { data: current } = await supabase
       .from('immobili')
-      .select('indirizzo, citta, lat, lng, posizione_approssimativa')
+      .select('indirizzo, citta, lat, lng, posizione_approssimativa, immaginecopertina')
       .eq('id', id)
       .maybeSingle()
     if (!current) return NextResponse.json({ error: 'Immobile non trovato' }, { status: 404 })
@@ -235,6 +239,21 @@ export async function PATCH(request: Request, { params }: Params) {
       if (error) {
         console.error('Supabase update error:', error)
         return NextResponse.json({ error: error.message }, { status: 500 })
+      }
+    }
+
+    // Copertina sostituita: il vecchio file si toglie, a meno che sia anche nella galleria.
+    const oldCover = current.immaginecopertina as string | null
+    if (oldCover && update.immaginecopertina && update.immaginecopertina !== oldCover) {
+      const { data: inGallery, error: galleryError } = await supabase
+        .from('immobili_foto')
+        .select('id')
+        .eq('immobile_id', id)
+        .eq('filename', oldCover)
+        .limit(1)
+      if (!galleryError && inGallery.length === 0) {
+        const { error: removeError } = await supabase.storage.from('immobili').remove([oldCover])
+        if (removeError) console.error('Vecchia copertina non rimossa:', removeError.message)
       }
     }
 

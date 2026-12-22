@@ -171,7 +171,10 @@ function AdminImmobiliGestioneInner() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ featured: !item.featured }),
       })
-      if (res.ok) setImmobili((prev) => prev.map((x) => (x.id === item.id ? { ...x, featured: !x.featured } : x)))
+      if (!res.ok) throw new Error()
+      setImmobili((prev) => prev.map((x) => (x.id === item.id ? { ...x, featured: !x.featured } : x)))
+    } catch {
+      alert('Modifica non salvata. Ricarica la pagina e riprova.')
     } finally {
       setBusyId(null)
     }
@@ -185,7 +188,10 @@ function AdminImmobiliGestioneInner() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pubblicato: !item.pubblicato }),
       })
-      if (res.ok) setImmobili((prev) => prev.map((x) => (x.id === item.id ? { ...x, pubblicato: !x.pubblicato } : x)))
+      if (!res.ok) throw new Error()
+      setImmobili((prev) => prev.map((x) => (x.id === item.id ? { ...x, pubblicato: !x.pubblicato } : x)))
+    } catch {
+      alert('Modifica non salvata. Ricarica la pagina e riprova.')
     } finally {
       setBusyId(null)
     }
@@ -200,7 +206,10 @@ function AdminImmobiliGestioneInner() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ stato: nuovoStato }),
       })
-      if (res.ok) setImmobili((prev) => prev.map((x) => (x.id === item.id ? { ...x, stato: nuovoStato } : x)))
+      if (!res.ok) throw new Error()
+      setImmobili((prev) => prev.map((x) => (x.id === item.id ? { ...x, stato: nuovoStato } : x)))
+    } catch {
+      alert('Modifica non salvata. Ricarica la pagina e riprova.')
     } finally {
       setBusyId(null)
     }

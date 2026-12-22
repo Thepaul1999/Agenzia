@@ -167,6 +167,7 @@ export default function ImmobileEditModal({ immobile, onClose, onSave }: Props) 
       const data = await res.json()
 
       if (!res.ok) throw new Error(data.error ?? 'Errore salvataggio')
+      if (data.warning) throw new Error(`Dati salvati, ma la copertina no. ${data.warning}`)
 
       setSuccess(true)
       onSave?.()

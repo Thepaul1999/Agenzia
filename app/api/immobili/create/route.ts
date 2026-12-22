@@ -51,11 +51,9 @@ export async function POST(request: Request) {
     let submittedLng: number | null = null
 
     const contentType = request.headers.get('content-type') ?? ''
-    let multipartData: FormData | null = null
 
     if (contentType.includes('multipart/form-data')) {
-      multipartData = await request.formData()
-      const formData = multipartData
+      const formData = await request.formData()
       titolo        = (formData.get('titolo')        as string | null)?.trim() ?? null
       titolo_en     = (formData.get('titolo_en')     as string | null)?.trim() || null
       citta         = (formData.get('citta')         as string | null)?.trim() || null
@@ -119,7 +117,7 @@ export async function POST(request: Request) {
     }
 
     // Generate unique slug
-    let slug = slugify(titolo)
+    let slug = slugify(titolo) || 'immobile'
     const { data: existing } = await supabase
       .from('immobili')
       .select('slug')
@@ -131,42 +129,36 @@ export async function POST(request: Request) {
 
     // Upload cover image if provided
     let immaginecopertina: string | null = null
-    let uploadError: string | null = null
 
+    // Se la copertina non va bene ci si ferma qui: niente annunci pubblicati senza foto e si può riprovare.
     if (foto && foto.size > 0) {
-      // Validazioni file
       const MAX_SIZE = 10 * 1024 * 1024 // 10MB
-      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
-
+      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+      const ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'webp']
+      const ext = foto.name.split('.').pop()?.toLowerCase() || 'jpg'
       if (foto.size > MAX_SIZE) {
-        uploadError = `Foto troppo grande: ${(foto.size / 1024 / 1024).toFixed(1)}MB (max 10MB)`
-      } else if (!ALLOWED_TYPES.includes(foto.type)) {
-        uploadError = `Formato non supportato: ${foto.type}. Usa JPEG, PNG, WebP o HEIC`
-      } else {
-        const ext = foto.name.split('.').pop()?.toLowerCase() || 'jpg'
-        // Whitelist estensioni per sicurezza
-        const ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
-        if (!ALLOWED_EXTS.includes(ext)) {
-          uploadError = `Estensione non valida: .${ext}`
-        } else {
-          const filename = `${slug}-${Date.now()}.${ext}`
-          const arrayBuf = await foto.arrayBuffer()
-          const { error: supabaseError } = await supabase.storage
-            .from('immobili')
-            .upload(filename, await cleanPhoto(arrayBuf, foto.type), {
-              contentType: foto.type,
-              upsert: false,
-            })
-
-          if (supabaseError) {
-            console.error('Supabase upload error:', supabaseError)
-            uploadError = `Errore upload: ${supabaseError.message || 'Sconosciuto'}`
-          } else {
-            immaginecopertina = filename
-            console.log(`✓ Foto caricata: ${filename}`)
-          }
-        }
+        return NextResponse.json({ error: `${foto.name}: foto troppo grande (max 10MB)` }, { status: 400 })
       }
+      if (!ALLOWED_TYPES.includes(foto.type) || !ALLOWED_EXTS.includes(ext)) {
+        return NextResponse.json({ error: `${foto.name}: formato non supportato. Usa JPEG, PNG o WebP` }, { status: 400 })
+      }
+
+      let pulita: Uint8Array
+      try {
+        pulita = await cleanPhoto(await foto.arrayBuffer(), foto.type)
+      } catch (err) {
+        console.error('Copertina non leggibile:', err)
+        return NextResponse.json({ error: `${foto.name}: foto non leggibile` }, { status: 400 })
+      }
+      const filename = `${slug}-${Date.now()}.${ext}`
+      const { error: coverError } = await supabase.storage
+        .from('immobili')
+        .upload(filename, pulita, { contentType: foto.type, upsert: false })
+      if (coverError) {
+        console.error('Supabase upload error:', coverError)
+        return NextResponse.json({ error: `Copertina non caricata: ${coverError.message}` }, { status: 500 })
+      }
+      immaginecopertina = filename
     }
 
     const { data, error } = await supabase
@@ -197,6 +189,7 @@ export async function POST(request: Request) {
 
     if (error) {
       console.error('Supabase insert error:', error)
+      if (immaginecopertina) await supabase.storage.from('immobili').remove([immaginecopertina])
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
@@ -210,7 +203,8 @@ export async function POST(request: Request) {
       const addr = (indirizzo ?? '').trim()
       const city = (citta ?? '').trim()
       if (addr || city) {
-        const geo = await geocodeItaliaAddress({ indirizzo: addr || null, citta: city || null })
+        // L'annuncio esiste già: se il servizio mappe non risponde non deve sembrare un errore di creazione.
+        const geo = await geocodeItaliaAddress({ indirizzo: addr || null, citta: city || null }).catch(() => null)
         if (geo) {
           pos = posizione_approssimativa ? applyPrivacyJitter(geo.lat, geo.lng, data.id) : geo
         }
@@ -220,74 +214,8 @@ export async function POST(request: Request) {
       await supabase.from('immobili').update({ lat: pos.lat, lng: pos.lng }).eq('id', data.id)
     }
 
-    // Upload additional gallery photos if any
-    const additionalPhotos = multipartData ? (multipartData.getAll('photos') as File[]) : []
-    let photoUploadWarning: string | null = null
-
-    if (additionalPhotos.length > 0) {
-      const MAX_PHOTOS = 50
-      const MAX_SIZE = 10 * 1024 * 1024
-      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
-      const ALLOWED_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
-
-      for (let i = 0; i < Math.min(additionalPhotos.length, MAX_PHOTOS - 1); i++) {
-        const photo = additionalPhotos[i]
-        if (!photo || photo.size === 0) continue
-
-        const isValidType = ALLOWED_TYPES.includes(photo.type)
-        const ext = photo.name.split('.').pop()?.toLowerCase() || 'jpg'
-        const isValidExt = ALLOWED_EXTS.includes(ext)
-        
-        if (!isValidType || !isValidExt) {
-          console.warn(`Skipping invalid file: ${photo.name}`)
-          continue
-        }
-
-        if (photo.size > MAX_SIZE) {
-          console.warn(`File too large: ${photo.name}`)
-          continue
-        }
-
-        const filename = `${data.slug}-gallery-${Date.now()}-${i}.${ext}`
-        const arrayBuf = await photo.arrayBuffer()
-        const { error: uploadErr } = await supabase.storage
-          .from('immobili')
-          .upload(filename, await cleanPhoto(arrayBuf, photo.type), {
-            contentType: photo.type,
-            upsert: false,
-          })
-
-        if (uploadErr) {
-          console.error('Gallery photo upload error:', uploadErr)
-          photoUploadWarning = `Alcune foto non sono state caricate: ${uploadErr.message}`
-          continue
-        }
-
-        // Insert record in immobili_foto
-        const { error: dbErr } = await supabase
-          .from('immobili_foto')
-          .insert({
-            immobile_id: data.id,
-            filename,
-            ordine: i,
-          })
-
-        if (dbErr) {
-          console.error('Photo DB insert error:', dbErr)
-        }
-      }
-    }
-
-    // Se upload foto fallito, comunica warning ma immobile è comunque creato
-    const response: any = { success: true, id: data.id, slug: data.slug }
-    if (uploadError) {
-      response.warning = `Immobile creato, ma foto copertina non caricata: ${uploadError}`
-    }
-    if (photoUploadWarning) {
-      response.warning = photoUploadWarning
-    }
-
-    return NextResponse.json(response)
+    // Le altre foto arrivano una alla volta da /api/admin/immobili/[id]/photos/upload.
+    return NextResponse.json({ success: true, id: data.id, slug: data.slug })
   } catch (err) {
     console.error('Create immobile error:', err)
     return NextResponse.json({ error: String(err) }, { status: 500 })

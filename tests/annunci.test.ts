@@ -285,3 +285,61 @@ describe('galleria foto', () => {
     expect((await leggi(id)).immaginecopertina).toBe('b.jpg')
   })
 })
+
+describe('creazione di un annuncio', () => {
+  const crea = async (copertina: Buffer) => {
+    const fd = modulo()
+    fd.append('foto_copertina', new File([new Uint8Array(copertina)], 'casa.jpg', { type: 'image/jpeg' }))
+    const r = await admin('/api/immobili/create', { method: 'POST', body: fd })
+    return { status: r.status, ...(await r.json()) }
+  }
+  const quanti = async () => (await sito.supabase.db.query('select id from public.immobili')).rows.length
+  const foto = () => sharp({ create: { width: 40, height: 30, channels: 3, background: '#a52' } }).jpeg().toBuffer()
+
+  it('crea l’annuncio con la copertina', async () => {
+    const r = await crea(await foto())
+    expect(r.status).toBe(200)
+    const salvato = await leggi(r.id)
+    expect(salvato).toMatchObject({ titolo: 'Cascina di prova', lat: LAT, lng: LNG })
+    expect([...sito.supabase.file.keys()]).toEqual([salvato.immaginecopertina])
+  })
+
+  it('con una copertina illeggibile non crea nulla e lo dice', async () => {
+    const r = await crea(Buffer.from('non sono una foto'))
+    expect(r).toMatchObject({ status: 400, error: 'casa.jpg: foto non leggibile' })
+    expect(await quanti()).toBe(0)
+  })
+
+  it('se il database rifiuta l’annuncio, la copertina non resta in archivio', async () => {
+    sito.supabase.guasti.add('POST /rest/v1/immobili')
+    expect((await crea(await foto())).status).toBe(500)
+    expect(sito.supabase.file.size).toBe(0)
+  })
+})
+
+describe('cambio copertina dalla scheda', () => {
+  const cambia = async (id: string, dati: Buffer) => {
+    const fd = modulo()
+    fd.append('foto_copertina', new File([new Uint8Array(dati)], 'nuova.jpg', { type: 'image/jpeg' }))
+    return (await admin(`/api/admin/immobili/${id}`, { method: 'PATCH', body: fd })).json()
+  }
+  const foto = () => sharp({ create: { width: 40, height: 30, channels: 3, background: '#a52' } }).jpeg().toBuffer()
+
+  it('toglie dall’archivio la vecchia copertina, ma non se è anche in galleria', async () => {
+    const id = await creaAnnuncio()
+    await mettiFoto(id, 'a.jpg', ['b.jpg'])
+    await cambia(id, await foto())
+    expect(sito.supabase.file.has('a.jpg')).toBe(false)
+    await sito.supabase.db.query(`update public.immobili set immaginecopertina = 'b.jpg' where id = $1`, [id])
+    await cambia(id, await foto())
+    expect(sito.supabase.file.has('b.jpg')).toBe(true)
+  })
+
+  it('una copertina illeggibile dà un avviso e lascia quella di prima', async () => {
+    const id = await creaAnnuncio()
+    await mettiFoto(id, 'a.jpg', [])
+    expect(await cambia(id, Buffer.from('no'))).toMatchObject({ warning: 'nuova.jpg: foto non leggibile' })
+    expect((await leggi(id)).immaginecopertina).toBe('a.jpg')
+    expect(sito.supabase.file.has('a.jpg')).toBe(true)
+  })
+})

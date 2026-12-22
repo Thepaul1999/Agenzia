@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import PhotoHeroCarousel from './PhotoHeroCarousel'
 import FormLocationMap from './FormLocationMap'
-import { buildEditSlots, caricaFoto, type EditSlot, type PhotoRow } from '@/lib/fotoAnnuncio'
+import { buildEditSlots, caricaFoto, preparaFoto, type EditSlot, type PhotoRow } from '@/lib/fotoAnnuncio'
 import {
   TIPOLOGIE,
   STATI_CONSERVAZIONE,
@@ -150,6 +150,8 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
   const [warning, setWarning] = useState('')
+  /** Annuncio creato, ma alcune foto non sono partite: si resta qui per dirlo. */
+  const [missingPhotos, setMissingPhotos] = useState<{ editUrl: string; errors: string[] } | null>(null)
   const [translatingTitolo, setTranslatingTitolo] = useState(false)
   const [translatingDesc, setTranslatingDesc] = useState(false)
 
@@ -373,19 +375,28 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
       }
 
       if (isNew) {
-        // Create mode
-        fd.append('foto_copertina', newFotoFiles[0])
-        for (let i = 1; i < newFotoFiles.length; i++) fd.append('photos', newFotoFiles[i])
-
+        // Prima l'annuncio con la copertina, poi le altre foto una alla volta (così il peso totale non conta).
+        fd.append('foto_copertina', await preparaFoto(newFotoFiles[0]))
         const res = await fetch('/api/immobili/create', { method: 'POST', body: fd })
-        const data = await res.json()
-        if (!res.ok) throw new Error(data.error ?? 'Errore creazione')
-        if (data.warning) setWarning(data.warning)
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data.id) throw new Error(data.error ?? 'Creazione non riuscita, riprova')
+
+        const nonCaricate: string[] = []
+        for (const file of newFotoFiles.slice(1)) {
+          try {
+            await caricaFoto(data.id, file)
+          } catch (e) {
+            nonCaricate.push(e instanceof Error ? e.message : file.name)
+          }
+        }
         setSaved(true)
-        setTimeout(
-          () => router.replace(`/admin/immobili/gestione?id=${encodeURIComponent(String(data.id))}`),
-          1000,
-        )
+        const editUrl = `/admin/immobili/gestione?id=${encodeURIComponent(String(data.id))}`
+        if (nonCaricate.length > 0) {
+          setMissingPhotos({ editUrl, errors: nonCaricate })
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        } else {
+          setTimeout(() => router.replace(editUrl), 1000)
+        }
       } else {
         // Ogni foto caricata diventa subito «salvata»: se una fallisce, riprovando partono solo le mancanti.
         const order: string[] = []
@@ -443,7 +454,7 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
 
       {saved && (
         <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-          ✓ {isNew ? 'Immobile creato! Reindirizzamento…' : 'Salvato con successo!'}
+          ✓ {!isNew ? 'Salvato con successo!' : missingPhotos ? 'Immobile creato!' : 'Immobile creato! Reindirizzamento…'}
         </div>
       )}
       {error && (
@@ -451,6 +462,13 @@ export default function UnifiedImmobileForm({ item, onPersisted }: Props) {
       )}
       {warning && (
         <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-700">⚠️ {warning}</div>
+      )}
+
+      {missingPhotos && (
+        <div className="rounded-xl border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-700">
+          ⚠️ Alcune foto non sono state caricate: {missingPhotos.errors.join(' · ')}.{' '}
+          <a href={missingPhotos.editUrl} className="font-bold underline">Apri l&apos;annuncio e aggiungile</a>
+        </div>
       )}
 
       {/* ── Avanzamento (solo nuovo immobile) ── */}
