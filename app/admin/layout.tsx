@@ -9,6 +9,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <>
+      {/* Segnale per home.css: qui la reazione dei pulsanti (.tap) resta spenta. */}
+      <div className="admin-area" hidden />
       <AdminSessionGuard timeoutMinutes={15} />
       {children}
     </>

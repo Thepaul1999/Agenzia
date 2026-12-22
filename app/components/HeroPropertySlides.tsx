@@ -93,7 +93,7 @@ export default function HeroPropertySlides({
                   {[p.citta?.trim(), ...specs].filter(Boolean).join(' · ')}
                 </p>
                 <p className="hps-price">{formatPrice(p.prezzo, t.priceOnRequest)}</p>
-                <span className="hps-cta">
+                <span className="hps-cta tap">
                   {t.discover} <span aria-hidden>→</span>
                 </span>
               </div>

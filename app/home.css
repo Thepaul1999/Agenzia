@@ -261,6 +261,30 @@ main { overflow-x: clip; }
 .btn-ghost-white { color: #fff; }
 .btn-ghost-white:hover { background: #fff; color: var(--ink); }
 
+/* Pulsante WhatsApp della scheda immobile */
+.wa-btn { background: #25d366; box-shadow: 0 4px 16px rgba(37,211,102,.28); transition: transform .15s, background .2s; }
+.wa-btn:hover { background: #1dba57; transform: translateY(-2px); }
+
+/* Reazione dei pulsanti principali (classe "tap"): con il mouse si alzano appena, al tocco si
+   stringono un attimo. Solo CSS; spenta nell'area admin e con "riduci animazioni" (restano i colori). */
+body:not(:has(.admin-area)) .tap {
+  transition: transform .16s ease, box-shadow .16s ease, background-color .2s, color .2s, border-color .2s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  body:not(:has(.admin-area)) .tap:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(12,12,10,.16); }
+}
+@media (hover: none) {
+  body:not(:has(.admin-area)) .tap:hover { transform: none; }
+}
+body:not(:has(.admin-area)) .tap:active { transform: scale(.96); box-shadow: none; transition-duration: .06s; }
+@media (prefers-reduced-motion: reduce) {
+  body:not(:has(.admin-area)) .tap,
+  body:not(:has(.admin-area)) .tap:hover,
+  body:not(:has(.admin-area)) .tap:active { transform: none; transition: none; }
+}
+
 .dot {
   width: 8px; height: 8px;
   border-radius: 999px;

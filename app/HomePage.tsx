@@ -438,10 +438,10 @@ export default function HomePage({
             </h1>
 
             <div className="hero-actions au d2">
-              <Link href={immobiliHref} className="btn-tc">
+              <Link href={immobiliHref} className="btn-tc tap">
                 {t.discoverProperties}
               </Link>
-              <button type="button" onClick={() => scrollTo('contatti')} className="btn-ghost btn-ghost-white">
+              <button type="button" onClick={() => scrollTo('contatti')} className="btn-ghost btn-ghost-white tap">
                 {t.contactUs}
               </button>
             </div>
@@ -471,7 +471,7 @@ export default function HomePage({
                 <button type="button" className="carousel-btn" aria-label="Precedente" onClick={() => scrollCarousel(-1)}>←</button>
                 <button type="button" className="carousel-btn" aria-label="Successivo" onClick={() => scrollCarousel(1)}>→</button>
               </div>
-              <Link href={immobiliHref} className="btn-ghost">{t.viewAll}</Link>
+              <Link href={immobiliHref} className="btn-ghost tap">{t.viewAll}</Link>
               {isAdmin && (
                 <Link href="/admin/immobili/gestione" className="btn-ghost" style={{ borderColor: '#c4622d', color: '#c4622d' }}>
                   ⚙ {t.manageProperties}
@@ -556,7 +556,7 @@ export default function HomePage({
             </h2>
 
             <p className="territory-copy"><EditableText i18nKey="territoryCopy" /></p>
-            <button type="button" onClick={() => document.getElementById('immobili')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="btn-tc">
+            <button type="button" onClick={() => document.getElementById('immobili')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="btn-tc tap">
               {t.exploreProperties}
             </button>
           </div>
@@ -618,7 +618,7 @@ export default function HomePage({
           <p style={{ margin: '0 auto 1.4rem', maxWidth: '34rem', lineHeight: 1.6, color: '#55504a' }}>
             {lang === 'en' ? 'Tell us about it: we will talk about its value and how to sell it.' : 'Raccontacela: parliamo del suo valore e di come venderla.'}
           </p>
-          <a href={sellHref} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', padding: '.95rem 1.8rem', borderRadius: '999px', background: '#c4622d', color: '#fff', fontWeight: 800, textDecoration: 'none' }}>
+          <a className="tap" href={sellHref} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', padding: '.95rem 1.8rem', borderRadius: '999px', background: '#c4622d', color: '#fff', fontWeight: 800, textDecoration: 'none' }}>
             {lang === 'en' ? 'Ask for a valuation' : 'Richiedi una valutazione'}
           </a>
         </div>

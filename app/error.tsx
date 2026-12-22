@@ -14,8 +14,8 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
           : 'Si è verificato un problema temporaneo. Riprova tra un momento: se persiste, contattaci e ti aiutiamo subito.'}
       </p>
       <div className="er-actions">
-        <button type="button" onClick={() => reset()} className="er-btn er-btn--primary">{en ? 'Try again' : 'Riprova'}</button>
-        <Link href="/home" className="er-btn">{en ? 'Back to home' : 'Torna alla home'}</Link>
+        <button type="button" onClick={() => reset()} className="er-btn er-btn--primary tap">{en ? 'Try again' : 'Riprova'}</button>
+        <Link href="/home" className="er-btn tap">{en ? 'Back to home' : 'Torna alla home'}</Link>
       </div>
       <style>{`
         .er-wrap { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 7rem 1.4rem 4rem; font-family: var(--font-body); }

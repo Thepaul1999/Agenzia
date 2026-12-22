@@ -39,7 +39,7 @@ export default function CookieNotice() {
         {en ? 'We only use technical cookies. ' : 'Usiamo solo cookie tecnici. '}
         <Link href="/privacy">Privacy</Link> · <Link href="/cookie">Cookie</Link>
       </p>
-      <button type="button" onClick={close}>
+      <button type="button" className="tap" onClick={close}>
         {en ? 'OK' : 'Ho capito'}
       </button>
       <style>{`

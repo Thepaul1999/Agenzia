@@ -504,7 +504,7 @@ export default async function ImmobileDetailPageContent({
         {/* Header */}
         <header className="det-header">
           <div className="det-header-inner">
-            <Link href={nav.catalogHref} className="det-back">{t.backToAllProperties}</Link>
+            <Link href={nav.catalogHref} className="det-back tap">{t.backToAllProperties}</Link>
           </div>
         </header>
 
@@ -726,7 +726,7 @@ export default async function ImmobileDetailPageContent({
                       href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/immobili/${immobile.planimetria}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-var(--line) px-4 py-2.5 text-sm font-semibold bg-white hover:bg-var(--warm) transition-colors"
+                      className="tap inline-flex items-center gap-2 rounded-xl border border-var(--line) px-4 py-2.5 text-sm font-semibold bg-white hover:bg-var(--warm) transition-colors"
                       style={{ borderColor: 'var(--line)', color: 'var(--ink)' }}
                     >
                       📄 {t.planimetriaViewPdf}
@@ -781,7 +781,7 @@ export default async function ImmobileDetailPageContent({
               <h2 className="det-related-title">
                 {lang === 'it' ? 'Altri immobili nella stessa zona' : 'Other properties in the same area'}
               </h2>
-              <Link href={nav.catalogHref} className="det-back">
+              <Link href={nav.catalogHref} className="det-back tap">
                 {lang === 'it' ? 'Vedi tutti' : 'View all'}
               </Link>
             </div>
